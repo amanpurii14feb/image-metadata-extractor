@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum RiskLevel {
+  SAFE
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  email        String        @unique
+  mobile       String?       @unique
+  passwordHash String
+  avatar       String?
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  analyses     Analysis[]
+  collections  Collection[]
+  settings     UserSettings?
+}
+
+model Analysis {
+  id            String            @id @default(uuid()) @db.Uuid
+  userId        String            @db.Uuid
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName      String
+  mimeType      String
+  fileSize      Int
+  width         Int
+  height        Int
+  metadataCount Int               @default(0)
+  riskLevel     RiskLevel         @default(SAFE)
+  storageKey    String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  metadata      Metadata[]
+  gps           GPSData?
+  shareLink     ShareLink?
+  collections   CollectionImage[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([fileName])
+  @@index([mimeType])
+}
+
+model Metadata {
+  id         String   @id @default(uuid()) @db.Uuid
+  analysisId String   @db.Uuid
+  analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  category   String
+  key        String
+  value      Json
+  dataType   String
+
+  @@index([analysisId])
+}
+
+model GPSData {
+  id         String    @id @default(uuid()) @db.Uuid
+  analysisId String    @unique @db.Uuid
+  analysis   Analysis  @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  latitude   Float
+  longitude  Float
+  altitude   Float?
+  timestamp  DateTime?
+  direction  Float?
+  accuracy   Float?
+}
+
+model Collection {
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @db.Uuid
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime          @default(now())
+  images    CollectionImage[]
+
+  @@index([userId])
+}
+
+model CollectionImage {
+  collectionId String     @db.Uuid
+  analysisId   String     @db.Uuid
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  analysis     Analysis   @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, analysisId])
+}
+
+model ShareLink {
+  id         String    @id @default(uuid()) @db.Uuid
+  analysisId String    @unique @db.Uuid
+  analysis   Analysis  @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  token      String    @unique
+  isPublic   Boolean   @default(false)
+  includeGps Boolean   @default(false)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model UserSettings {
+  id           String  @id @default(uuid()) @db.Uuid
+  userId       String  @unique @db.Uuid
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  autoDelete   Boolean @default(true)
+  keepHistory  Boolean @default(true)
+  storeGps     Boolean @default(false)
+  allowSharing Boolean @default(false)
+  theme        String  @default("system")
+}

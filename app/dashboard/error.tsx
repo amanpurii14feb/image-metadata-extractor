@@ -1,0 +1,3 @@
+"use client";
+import {Database,RefreshCw} from "lucide-react";
+export default function DashboardError({reset}:{error:Error&{digest?:string};reset:()=>void}){return <main className="grid min-h-screen place-items-center bg-[var(--bg)] p-6"><div className="panel max-w-md p-8 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-500/10 text-amber-600"><Database size={26}/></span><h1 className="mt-5 text-xl font-black">Database is waking up</h1><p className="muted mt-3 text-sm leading-6">Neon temporarily dropped the pooled connection. Your data is safe; wait a moment and retry.</p><button onClick={()=>reset()} className="btn btn-primary mt-6"><RefreshCw size={16}/> Retry dashboard</button></div></main>}

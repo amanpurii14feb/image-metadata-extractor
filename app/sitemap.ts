@@ -1,0 +1,1 @@
+import type {MetadataRoute} from "next"; export default function sitemap():MetadataRoute.Sitemap{return ["","/analyze","/login","/register"].map(x=>({url:`https://metascope.app${x}`,lastModified:new Date()}))}

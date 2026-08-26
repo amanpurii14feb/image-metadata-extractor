@@ -1,0 +1,3 @@
+"use client";
+import {Database,RefreshCw} from "lucide-react";
+export default function AnalysisError({reset}:{error:Error&{digest?:string};reset:()=>void}){return <main className="grid min-h-screen place-items-center p-6"><div className="panel max-w-md p-8 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-500/10 text-amber-600"><Database size={25}/></span><h1 className="mt-5 text-xl font-black">Database temporarily unavailable</h1><p className="muted mt-3 text-sm leading-6">Your upload may already be saved. Neon is taking longer than expected to reconnect; retrying this page is safe.</p><button className="btn btn-primary mt-6" onClick={()=>reset()}><RefreshCw size={16}/> Retry analysis</button></div></main>}
